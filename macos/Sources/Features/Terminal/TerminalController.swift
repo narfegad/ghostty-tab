@@ -61,6 +61,9 @@ class TerminalController: BaseTerminalController, TabGroupCloseCoordinator.Contr
     /// The notification cancellable for focused surface property changes.
     private var surfaceAppearanceCancellables: Set<AnyCancellable> = []
 
+    /// Detects dragging this window onto another to merge them into tabs.
+    lazy private(set) var windowDragMergeController = WindowDragMergeController(sourceController: self)
+
     init(_ ghostty: Ghostty.App,
          withBaseConfig base: Ghostty.SurfaceConfiguration? = nil,
          withSurfaceTree tree: SplitTree<Ghostty.SurfaceView>? = nil,
@@ -1227,6 +1230,7 @@ class TerminalController: BaseTerminalController, TabGroupCloseCoordinator.Contr
     override func windowWillClose(_ notification: Notification) {
         super.windowWillClose(notification)
         cancelPendingInitialPresentation()
+        windowDragMergeController.cancel()
         self.relabelTabs()
 
         // If we remove a window, we reset the cascade point to the key window so that
@@ -1271,6 +1275,9 @@ class TerminalController: BaseTerminalController, TabGroupCloseCoordinator.Contr
 
         // Whenever we move save our last position for the next start.
         LastWindowPosition.shared.save(window)
+
+        // Detect dragging this window onto another to merge them as tabs.
+        windowDragMergeController.windowDidMove()
     }
 
     override func windowDidResize(_ notification: Notification) {
@@ -1676,6 +1683,7 @@ class TerminalController: BaseTerminalController, TabGroupCloseCoordinator.Contr
         let backgroundColor: Color
         let macosWindowButtons: Ghostty.MacOSWindowButtons
         let macosTitlebarStyle: Ghostty.Config.MacOSTitlebarStyle
+        let macosWindowDragToMerge: Bool
         let maximize: Bool
         let windowPositionX: Int16?
         let windowPositionY: Int16?
@@ -1684,6 +1692,7 @@ class TerminalController: BaseTerminalController, TabGroupCloseCoordinator.Contr
             self.backgroundColor = Color(NSColor.windowBackgroundColor)
             self.macosWindowButtons = .visible
             self.macosTitlebarStyle = .default
+            self.macosWindowDragToMerge = true
             self.maximize = false
             self.windowPositionX = nil
             self.windowPositionY = nil
@@ -1693,6 +1702,7 @@ class TerminalController: BaseTerminalController, TabGroupCloseCoordinator.Contr
             self.backgroundColor = config.backgroundColor
             self.macosWindowButtons = config.macosWindowButtons
             self.macosTitlebarStyle = config.macosTitlebarStyle
+            self.macosWindowDragToMerge = config.macosWindowDragToMerge
             self.maximize = config.maximize
             self.windowPositionX = config.windowPositionX
             self.windowPositionY = config.windowPositionY

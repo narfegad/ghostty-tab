@@ -60,8 +60,10 @@ class HiddenTitlebarTerminalWindow: TerminalWindow {
         standardWindowButton(.miniaturizeButton)?.isHidden = true
         standardWindowButton(.zoomButton)?.isHidden = true
 
-        // Disallow tabbing if the titlebar is hidden, since that will (should) also hide the tab bar.
-        tabbingMode = .disallowed
+        // We intentionally leave `tabbingMode` as the base class default
+        // (`.automatic`) so hidden-titlebar windows can still participate in
+        // native tabbing. The tab bar itself stays hidden (see below), so tabs
+        // are navigated via keyboard or by dragging a window to merge it.
 
         // Nuke it from orbit -- hide the titlebar container entirely, just in case. There are
         // some operations that appear to bring back the titlebar visibility so this ensures
