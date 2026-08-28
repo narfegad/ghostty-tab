@@ -3453,6 +3453,17 @@ keybind: Keybinds = .{},
 /// find false more visually appealing.
 @"macos-window-shadow": bool = true,
 
+/// Whether dragging a terminal window by its titlebar and dropping it onto
+/// another terminal window merges the two windows into a single tabbed
+/// window. This is similar to the behavior offered by iTerm2.
+///
+/// When enabled (the default), drop a window over the titlebar or tab bar
+/// area of another window to combine them as tabs. Set this to `false` to
+/// disable the gesture entirely.
+///
+/// This only affects macOS.
+@"macos-window-drag-to-merge": bool = true,
+
 /// If true, the macOS icon in the dock and app switcher will be hidden. This is
 /// mainly intended for those primarily using the quick-terminal mode.
 ///
